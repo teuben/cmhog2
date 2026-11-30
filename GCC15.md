@@ -74,3 +74,29 @@ undefined `dssdims_`, `dssdisc_`, `dssdast_` and `dsadata_`. The packaged
   correct.
 - If a `libdf` does include the Fortran interface, `hdff.o` takes precedence
   and does no harm.
+
+## NEMO: building sdsfits (HDF SDS -> FITS)
+
+`mknemo sdsfits` (in `~/NEMO/nemo`) failed with implicit-declaration errors for
+`DFSDndatasets`, `DFSDgetdims` and the other DFSD calls. gcc 15 treats these as
+errors. There were two causes:
+
+1. NEMO had been configured before HDF4 was installed, so `HDF_INC` and
+   `HDF_LIB` were empty in `$NEMOLIB/makedefs`.
+2. `sdsfits.c` had `#include <hdf.h>` commented out.
+
+Changes (in the NEMO repository, not cmhog2):
+
+- `src/image/fits/sdsfits.c`: enabled `#include <hdf.h>`.
+- `src/image/fits/Makefile`: added `$(HDF_INC)` to the `sdsfits` compile rule.
+- `lib/makedefs`: set only the two HDF lines:
+  `HDF_INC = -I/usr/include/hdf` and
+  `HDF_LIB = -L/usr/lib -L/usr/lib/hdf -ldf -ljpeg -lz`.
+
+The top-level `./configure` was re-run (with `CC=gcc-15 CXX=g++-15`) and now
+detects HDF4. Its regenerated `makedefs` and `config.h` were **not** copied into
+`lib/` (as `make config_extra` would do), because they also pick up readline,
+GSL and the gfortran 15 runtime, which would change how libnemo is built.
+
+Verified: an HDF file written by the `hdff.c` wrappers converts to a correct
+3x2 FITS image, with the right axis ranges and data.
