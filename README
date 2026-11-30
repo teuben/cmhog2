@@ -45,6 +45,13 @@ May 2011:
       	       signerr = 1          (in galaxy.src)
 	       balongy = .FALSE.    (in piner94.src)
 
+Nov 2026:
+    - various fixes for modern gcc (gcc15 in this case) with prototypes.
+      Made sdsfits work for NEMO again as well, and with the pre-2011 settings
+      the code agrees.
+      Benchmark values have been changed to reflect the post-2011 code
+      in the runbench script.
+
 Known problems:
 
 - numeric grid potential from barred potential not stable enough
