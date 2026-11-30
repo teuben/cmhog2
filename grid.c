@@ -26,7 +26,7 @@ string usage = "grid selection aid program";
 
 #define MAXRAD 1000
 
-nemo_main()
+void nemo_main(void)
 {
   real y[MAXRAD], dy[MAXRAD];
   real  ymin = getdparam("ymin");
