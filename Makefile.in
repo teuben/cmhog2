@@ -8,7 +8,7 @@
 #    comments on HDF locations   2013
 #-------------------  object files  ------------------------------------
 
-COBJ =  bcdflt.c checkin.c
+COBJ =  bcdflt.c checkin.c hdff.c
 
 SOBJ =  bval.src     \
 	cvmgt.src    \
@@ -85,6 +85,9 @@ ZHDFLIB = -Lhdf4/lib -lmfhdf -ldf -lz -ljpeg
 
 CFITSIO = @CFITSIO_LIB@
 
+# where to find hdf.h (needed by hdff.c, the Fortran DFSD wrappers)
+HDFINC = -I/usr/include/hdf -I/usr/local/include/hdf -Ihdf4/include
+
 # pick one of the 4 'LIB=' below
 # LIB = $(XHDFLIB) $(CFITSIO) 
 # LIB = $(YHDFLIB) $(CFITSIO) 
@@ -101,7 +104,7 @@ LIB    = -L/usr/lib/hdf -L/usr/local/lib -L/local/lib -ldf -lz -ljpeg $(CFITSIO)
 	rm -f tmp.$*.c
 	${FC} ${FFLAGS} -c $*.f 
 .c.o:
-	${CC} ${CFLAGS} -c $<
+	${CC} ${CFLAGS} ${HDFINC} -c $<
 #---------------------  targets  ---------------------------------------
 help:
 	@echo no help
