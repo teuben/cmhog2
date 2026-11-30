@@ -55,8 +55,22 @@ because it needs NEMO.
 - Not compiled here, because it needs NEMO (`nemo.h`). It's built only by
   `make grid`.
 
-## Remaining build issue (unrelated to gcc 15)
+## HDF4 linking (hdff.c)
 
-`make cmhog` now compiles every source file, but the final link fails with
-`cannot find -ldf` because the HDF4 library isn't installed. Install HDF4, or
-use the local HDF4 compile option added in commit `c1029b2`.
+Even with HDF4 installed (Ubuntu `libhdf4-dev` 4.3.1), linking failed with
+undefined `dssdims_`, `dssdisc_`, `dssdast_` and `dsadata_`. The packaged
+`libdf` has the C DFSD routines but no Fortran interface.
+
+- New file `hdff.c` provides these four Fortran-callable routines as wrappers
+  around the C functions (`DFSDsetdims`, `DFSDsetdimscale`, `DFSDsetdatastrs`,
+  `DFSDIputdata`). It mimics HDF4's own `dfsdf.c`: it reverses the dimension
+  order between Fortran and C, maps dimension number `dim` to
+  `rank - dim + 1`, and strips trailing blanks from Fortran strings.
+- `Makefile.in`: added `hdff.c` to `COBJ`, and added
+  `HDFINC = -I/usr/include/hdf -I/usr/local/include/hdf -Ihdf4/include`
+  to the `.c.o` rule. Regenerate `Makefile` with `./config.status`.
+- Verified with a small Fortran test, dumped with `hdp dumpsds`: the dimension
+  sizes, scales, data layout and label/unit/format/coordsys strings were all
+  correct.
+- If a `libdf` does include the Fortran interface, `hdff.o` takes precedence
+  and does no harm.
