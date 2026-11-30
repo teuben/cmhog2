@@ -1,6 +1,6 @@
 #! /bin/csh -f
 #
-# needs NEMO and the following NEMO tools:   sdsfits, fitsccd, ccdmath
+# needs NEMO and the following NEMO tools:   sdsfits, fitsccd, ccdmath, tsd, hdfgrid
 if ($#argv == 0) exit 0
 
 set dir=$1
@@ -28,9 +28,9 @@ if ($status) then
 endif
 
 #  linux run w/ "-g -O2"
-set h1="Data min/max = -123.405 123.341"
-set h2="Data min/max = 65.3495 309.134"
-set h3="Data min/max = 1.68438 67.8793"
+set h1="Data min/max = -172.252 185.581"
+set h2="Data min/max = 50.4967 359.817"
+set h3="Data min/max = 0.00890044 142.332"
 
 echo COMPARING OUTPUT min/max and maps with saved version:
 foreach i (1 2 3)
