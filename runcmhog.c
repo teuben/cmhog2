@@ -19,6 +19,7 @@
  */
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <sys/types.h>
@@ -34,6 +35,13 @@ static char *names[MAXCARDS];       /* individual namelist */
 static int ncards = 0;
 
 static char *haskey(char *, char *);
+static void usage(char *);
+static void read_namelist(char *);
+static void patch_namelist(char *);
+static void strinsert(char *, char *, int);
+static void goto_rundir(char *);
+static void write_namelist(char *);
+static void run_program(char *);
 
 static char *program_version = "runcmhog:  Version 1.3 21-jul-2003";
 
@@ -85,14 +93,14 @@ int main(int argc, char *argv[])
     exit(0);        
 }
 
-int usage(char *name)
+static void usage(char *name)
 {
   fprintf(stderr,"%s\n", program_version);
   fprintf(stderr,"Usage: %s [-d] [-e exe] [-n namelist] run_directory [[namelist/][key=val]]\n",name);
   exit(0);
 }
 
-read_namelist(char *filename)
+static void read_namelist(char *filename)
 {
     FILE *fp;
     char line[256], *cp1, *cp2;
@@ -121,7 +129,7 @@ read_namelist(char *filename)
     }
 }
 
-patch_namelist(char *keyval)
+static void patch_namelist(char *keyval)
 {
     char key[128], val[128], *cp, *cp1;
     int i, j, k = -1;
@@ -178,7 +186,7 @@ patch_namelist(char *keyval)
     }
 }
 
-char *haskey(char *line,char *key)
+static char *haskey(char *line,char *key)
 {
     char *cp, *w = line, *s = key;
 
@@ -208,7 +216,7 @@ char *haskey(char *line,char *key)
  *      (see als hsh.h in ..../hermes/lib  --  PJT)
  */
 
-strinsert(char *a, char *b, int n)
+static void strinsert(char *a, char *b, int n)
 {
     int    i, idiff, alen, blen;
 
@@ -231,13 +239,12 @@ strinsert(char *a, char *b, int n)
 
 
 
-goto_rundir(char *name)
+static void goto_rundir(char *name)
 {
 #if 1
   char *cmd = (char *)malloc(strlen(name) + 30);
   struct stat fbuf;
   int retval;
-  extern int errno;
 
   if (name == 0 || *name == 0) {
     exit(1);
@@ -265,7 +272,7 @@ goto_rundir(char *name)
   if (chdir(name)) exit(2);
 }
 
-write_namelist(char *name)
+static void write_namelist(char *name)
 {
     int i;
     FILE *fp;
@@ -282,12 +289,12 @@ write_namelist(char *name)
 
 
 
-run_program(char *exe)
+static void run_program(char *exe)
 {
 #if 1
     system(exe);
 #else
-    if (execlp(exe,NULL)) {
+    if (execlp(exe,exe,(char *)NULL)) {
         fprintf(stderr,"Problem executing %s\n",exe);
         exit(1);
     }
