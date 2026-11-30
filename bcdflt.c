@@ -1,37 +1,20 @@
 #include "cmhog.def"
-#ifdef UNIX
+
+#include <stdlib.h>
+#include <string.h>
+
 /**********************************************************************/
-bcdflt_(in,x,ioff,n)
-int *in;
-float *x;
-int *ioff,*n;
+void bcdflt_(int *in, float *x, int *ioff, int *n)
 /*
   Convert a character string into a floating point number.
 ----------------------------------------------------------------------*/
 {
-  char buf[80],*p,*q;
-  int i;
-  double atof();
+  char buf[81];
+  int len = *n;
 
-  strncpy(buf,(char *)in + *ioff,*n);
-  *x = atof(buf);
+  if (len < 0) len = 0;
+  if (len > (int)sizeof(buf) - 1) len = sizeof(buf) - 1;
+  strncpy(buf, (char *)in + *ioff, len);
+  buf[len] = '\0';
+  *x = (float) atof(buf);
 }
-#endif
-#ifdef UNICOS
-/**********************************************************************/
-BCDFLT(in,x,ioff,n)
-int *in;
-float *x;
-int *ioff,*n;
-/*
-  Convert a character string into a floating point number.
-----------------------------------------------------------------------*/
-{
-  char buf[80],*p,*q;
-  int i;
-  double atof();
-
-  strncpy(buf,(char *)in + *ioff,*n);
-  *x = atof(buf);
-}
-#endif
